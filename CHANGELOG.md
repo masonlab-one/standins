@@ -7,6 +7,8 @@ in `PublicAPI.*.txt`) needs a new major version.
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-14
+
 ### Added
 - `ForbidStandIn(key, description)`: a stand-in that fails start-up in every environment. `StandIns:Required=false`,
   `PermissiveEnvironments` and opt-outs cannot lift it. `StandIn.Forbidden` marks it.
@@ -37,5 +39,6 @@ in `PublicAPI.*.txt`) needs a new major version.
 - Public API tracking (PublicApiAnalyzers), XML docs on every public member, Source Link, symbol packages (`.snupkg`),
   deterministic CI builds, package README and icon.
 
-[Unreleased]: https://github.com/masonlab-one/standins/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/masonlab-one/standins/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/masonlab-one/standins/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/masonlab-one/standins/releases/tag/v0.1.0
