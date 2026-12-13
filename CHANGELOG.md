@@ -7,6 +7,8 @@ in `PublicAPI.*.txt`) needs a new major version.
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-14
+
 ### Added
 - `AddStandIn` on `IServiceCollection` and `IHostApplicationBuilder`: never allowed, allowed in code, or allowed by a
   configuration key read at start.
@@ -19,3 +21,6 @@ in `PublicAPI.*.txt`) needs a new major version.
 - Targets net8.0, net10.0 and net11.0; trim- and AOT-safe.
 - Public API tracking (PublicApiAnalyzers), XML docs on every public member, Source Link, symbol packages (`.snupkg`),
   deterministic CI builds, package README and icon.
+
+[Unreleased]: https://github.com/masonlab-one/standins/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/masonlab-one/standins/releases/tag/v0.1.0
