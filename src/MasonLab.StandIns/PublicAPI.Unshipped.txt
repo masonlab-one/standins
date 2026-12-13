@@ -1,0 +1,45 @@
+#nullable enable
+const MasonLab.StandIns.StandInOptions.SectionName = "StandIns" -> string!
+MasonLab.StandIns.IStandIns
+MasonLab.StandIns.IStandIns.All.get -> System.Collections.Generic.IReadOnlyList<MasonLab.StandIns.StandIn!>!
+MasonLab.StandIns.IStandIns.Blocking.get -> System.Collections.Generic.IReadOnlyList<MasonLab.StandIns.StandIn!>!
+MasonLab.StandIns.IStandIns.IsStrict.get -> bool
+MasonLab.StandIns.StandIn
+MasonLab.StandIns.StandIn.<Clone>$() -> MasonLab.StandIns.StandIn!
+MasonLab.StandIns.StandIn.Allowed.get -> bool
+MasonLab.StandIns.StandIn.Allowed.init -> void
+MasonLab.StandIns.StandIn.Deconstruct(out string! Key, out string! Description, out bool Allowed, out string? OptOutKey) -> void
+MasonLab.StandIns.StandIn.Describe() -> string!
+MasonLab.StandIns.StandIn.Description.get -> string!
+MasonLab.StandIns.StandIn.Description.init -> void
+MasonLab.StandIns.StandIn.Equals(MasonLab.StandIns.StandIn? other) -> bool
+MasonLab.StandIns.StandIn.Key.get -> string!
+MasonLab.StandIns.StandIn.Key.init -> void
+MasonLab.StandIns.StandIn.OptOutKey.get -> string?
+MasonLab.StandIns.StandIn.OptOutKey.init -> void
+MasonLab.StandIns.StandIn.StandIn(string! Key, string! Description, bool Allowed, string? OptOutKey) -> void
+MasonLab.StandIns.StandInOptions
+MasonLab.StandIns.StandInOptions.IsPermissive.get -> System.Func<Microsoft.Extensions.Hosting.IHostEnvironment!, bool>?
+MasonLab.StandIns.StandInOptions.IsPermissive.set -> void
+MasonLab.StandIns.StandInOptions.IsStrict(Microsoft.Extensions.Hosting.IHostEnvironment! environment) -> bool
+MasonLab.StandIns.StandInOptions.PermissiveEnvironments.get -> System.Collections.Generic.IList<string!>?
+MasonLab.StandIns.StandInOptions.PermissiveEnvironments.set -> void
+MasonLab.StandIns.StandInOptions.Required.get -> bool?
+MasonLab.StandIns.StandInOptions.Required.set -> void
+MasonLab.StandIns.StandInOptions.StandInOptions() -> void
+Microsoft.Extensions.DependencyInjection.StandInHealthChecksBuilderExtensions
+Microsoft.Extensions.DependencyInjection.StandInHostApplicationBuilderExtensions
+Microsoft.Extensions.DependencyInjection.StandInServiceCollectionExtensions
+override MasonLab.StandIns.StandIn.Equals(object? obj) -> bool
+override MasonLab.StandIns.StandIn.GetHashCode() -> int
+override MasonLab.StandIns.StandIn.ToString() -> string!
+static MasonLab.StandIns.StandIn.operator !=(MasonLab.StandIns.StandIn? left, MasonLab.StandIns.StandIn? right) -> bool
+static MasonLab.StandIns.StandIn.operator ==(MasonLab.StandIns.StandIn? left, MasonLab.StandIns.StandIn? right) -> bool
+static Microsoft.Extensions.DependencyInjection.StandInHealthChecksBuilderExtensions.AddStandIns(this Microsoft.Extensions.DependencyInjection.IHealthChecksBuilder! builder, string! name = "stand-ins", Microsoft.Extensions.Diagnostics.HealthChecks.HealthStatus failureStatus = Microsoft.Extensions.Diagnostics.HealthChecks.HealthStatus.Degraded, System.Collections.Generic.IEnumerable<string!>? tags = null) -> Microsoft.Extensions.DependencyInjection.IHealthChecksBuilder!
+static Microsoft.Extensions.DependencyInjection.StandInHostApplicationBuilderExtensions.AddStandIn(this Microsoft.Extensions.Hosting.IHostApplicationBuilder! builder, string! key, string! description) -> Microsoft.Extensions.Hosting.IHostApplicationBuilder!
+static Microsoft.Extensions.DependencyInjection.StandInHostApplicationBuilderExtensions.AddStandIn(this Microsoft.Extensions.Hosting.IHostApplicationBuilder! builder, string! key, string! description, bool allowed) -> Microsoft.Extensions.Hosting.IHostApplicationBuilder!
+static Microsoft.Extensions.DependencyInjection.StandInHostApplicationBuilderExtensions.AddStandIn(this Microsoft.Extensions.Hosting.IHostApplicationBuilder! builder, string! key, string! description, string! optOutKey) -> Microsoft.Extensions.Hosting.IHostApplicationBuilder!
+static Microsoft.Extensions.DependencyInjection.StandInServiceCollectionExtensions.AddStandIn(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, string! key, string! description) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+static Microsoft.Extensions.DependencyInjection.StandInServiceCollectionExtensions.AddStandIn(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, string! key, string! description, bool allowed) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+static Microsoft.Extensions.DependencyInjection.StandInServiceCollectionExtensions.AddStandIn(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, string! key, string! description, string! optOutKey) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+static Microsoft.Extensions.DependencyInjection.StandInServiceCollectionExtensions.AddStandInStrictMode(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Action<MasonLab.StandIns.StandInOptions!>? configure = null) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!

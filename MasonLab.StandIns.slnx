@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/samples/">
+    <Project Path="samples/MinimalApi/MinimalApi.csproj" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/MasonLab.StandIns/MasonLab.StandIns.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/MasonLab.StandIns.Tests/MasonLab.StandIns.Tests.csproj" />
+  </Folder>
+</Solution>
