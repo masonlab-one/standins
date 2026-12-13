@@ -106,7 +106,7 @@ public sealed class StrictModeTests
     [InlineData("Local", true)]
     [InlineData("local", true)]
     [InlineData("Debug", true)]
-    [InlineData("Dev-ahmer", true)]
+    [InlineData("Dev-alex", true)]
     [InlineData("Development", false)]
     [InlineData("Production", false)]
     public async Task Permissive_environments_follow_the_app_conventions(string environment, bool starts)

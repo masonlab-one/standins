@@ -54,6 +54,44 @@ public static class StandInServiceCollectionExtensions
     }
 
     /// <summary>
+    /// Records that <paramref name="key"/> is served by a stand-in, allowed when <paramref name="allowed"/> is true or the
+    /// boolean setting <paramref name="optOutKey"/> is (read at start). Use it when the app reads its opt-out itself
+    /// but <see cref="IStandIns"/> and the failure should still name the setting.
+    /// </summary>
+    /// <param name="services">The service collection.</param>
+    /// <param name="key">A stable, unique id, such as <c>email.log-only</c>.</param>
+    /// <param name="description">What happens instead and what to configure.</param>
+    /// <param name="allowed">True to run with it in strict environments too.</param>
+    /// <param name="optOutKey">The configuration key that allows it, such as <c>Email:AllowStandIn</c>.</param>
+    /// <returns>The service collection.</returns>
+    public static IServiceCollection AddStandIn(this IServiceCollection services, string key, string description, bool allowed, string optOutKey)
+    {
+        ArgumentNullException.ThrowIfNull(services);
+        ArgumentException.ThrowIfNullOrWhiteSpace(key);
+        ArgumentException.ThrowIfNullOrWhiteSpace(description);
+        ArgumentException.ThrowIfNullOrWhiteSpace(optOutKey);
+        return services.Register(new StandInRegistration(key, description, allowed, optOutKey));
+    }
+
+    /// <summary>
+    /// Records that <paramref name="key"/> is served by a stand-in the app must never run with, such as a payment
+    /// sandbox in production: once registered, the host does not start, whatever the <see cref="StandInOptions"/> say
+    /// (<c>Required=false</c> and <c>PermissiveEnvironments</c> cannot lift it). Call it only on the branch where the
+    /// stand-in is forbidden, for example inside an <c>IsProduction()</c> check.
+    /// </summary>
+    /// <param name="services">The service collection.</param>
+    /// <param name="key">A stable, unique id, such as <c>payments.sandbox</c>.</param>
+    /// <param name="description">What happens instead and what to change.</param>
+    /// <returns>The service collection.</returns>
+    public static IServiceCollection ForbidStandIn(this IServiceCollection services, string key, string description)
+    {
+        ArgumentNullException.ThrowIfNull(services);
+        ArgumentException.ThrowIfNullOrWhiteSpace(key);
+        ArgumentException.ThrowIfNullOrWhiteSpace(description);
+        return services.Register(new StandInRegistration(key, description, false, null, Forbidden: true));
+    }
+
+    /// <summary>
     /// Registers the start-up check, the start-up log and <see cref="IStandIns"/>. <c>AddStandIn</c> calls it; call it
     /// yourself to configure the options in code. Safe to call more than once.
     /// </summary>
@@ -133,13 +171,40 @@ public static class StandInHostApplicationBuilderExtensions
         builder.Services.AddStandIn(key, description, optOutKey);
         return builder;
     }
+
+    /// <inheritdoc cref="StandInServiceCollectionExtensions.AddStandIn(IServiceCollection, string, string, bool, string)"/>
+    /// <param name="builder">The host builder.</param>
+    /// <param name="key">A stable, unique id, such as <c>email.log-only</c>.</param>
+    /// <param name="description">What happens instead and what to configure.</param>
+    /// <param name="allowed">True to run with it in strict environments too.</param>
+    /// <param name="optOutKey">The configuration key that allows it, such as <c>Email:AllowStandIn</c>.</param>
+    /// <returns>The host builder.</returns>
+    public static IHostApplicationBuilder AddStandIn(this IHostApplicationBuilder builder, string key, string description, bool allowed, string optOutKey)
+    {
+        ArgumentNullException.ThrowIfNull(builder);
+        builder.Services.AddStandIn(key, description, allowed, optOutKey);
+        return builder;
+    }
+
+    /// <inheritdoc cref="StandInServiceCollectionExtensions.ForbidStandIn(IServiceCollection, string, string)"/>
+    /// <param name="builder">The host builder.</param>
+    /// <param name="key">A stable, unique id, such as <c>payments.sandbox</c>.</param>
+    /// <param name="description">What happens instead and what to change.</param>
+    /// <returns>The host builder.</returns>
+    public static IHostApplicationBuilder ForbidStandIn(this IHostApplicationBuilder builder, string key, string description)
+    {
+        ArgumentNullException.ThrowIfNull(builder);
+        builder.Services.ForbidStandIn(key, description);
+        return builder;
+    }
 }
 
 /// <summary>Adds the stand-in health check.</summary>
 public static class StandInHealthChecksBuilderExtensions
 {
     /// <summary>
-    /// Adds a check that is degraded (or <paramref name="failureStatus"/>) while a stand-in serves a strict environment.
+    /// Adds a check that is degraded (or <paramref name="failureStatus"/>) while a stand-in serves a strict environment
+    /// or one where strict mode was lifted.
     /// </summary>
     public static IHealthChecksBuilder AddStandIns(
         this IHealthChecksBuilder builder,

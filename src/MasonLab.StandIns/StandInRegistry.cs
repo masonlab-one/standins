@@ -14,9 +14,15 @@ internal sealed class StandInRegistry(IServiceProvider services, IHostEnvironmen
 
     public bool IsStrict => options.Value.IsStrict(environment);
 
-    public IReadOnlyList<StandIn> Blocking => IsStrict ? [.. All.Where(standIn => !standIn.Allowed)] : [];
+    public bool IsLifted => options.Value.IsLifted(environment);
 
-    // A key registered twice stays one stand-in, allowed only when every registration allows it.
+    public IReadOnlyList<StandIn> Blocking => Block(All, IsStrict);
+
+    internal static IReadOnlyList<StandIn> Block(IReadOnlyList<StandIn> all, bool strict) =>
+        [.. all.Where(standIn => standIn.Forbidden || (strict && !standIn.Allowed))];
+
+    // A key registered twice stays one stand-in: allowed only when every registration allows it, forbidden when any
+    // forbids it, and described by every distinct description.
     internal static IReadOnlyList<StandIn> Resolve(IServiceProvider services)
     {
         var configuration = services.GetService<IConfiguration>();
@@ -26,10 +32,16 @@ internal sealed class StandInRegistry(IServiceProvider services, IHostEnvironmen
                 .Select(registration => new StandIn(
                     registration.Key,
                     registration.Description,
-                    registration.Allowed || IsTrue(configuration, registration.OptOutKey),
-                    registration.OptOutKey))
+                    !registration.Forbidden && (registration.Allowed || IsTrue(configuration, registration.OptOutKey)),
+                    registration.OptOutKey) { Forbidden = registration.Forbidden })
                 .GroupBy(standIn => standIn.Key, StringComparer.Ordinal)
-                .Select(group => group.First() with { Allowed = group.All(standIn => standIn.Allowed) }),
+                .Select(group => group.First() with
+                {
+                    Description = string.Join(" ", group.Select(standIn => standIn.Description).Distinct(StringComparer.Ordinal)),
+                    Allowed = group.All(standIn => standIn.Allowed),
+                    Forbidden = group.Any(standIn => standIn.Forbidden),
+                    OptOutKey = group.Select(standIn => standIn.OptOutKey).FirstOrDefault(optOutKey => optOutKey is not null),
+                }),
         ];
     }
 

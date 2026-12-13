@@ -15,18 +15,16 @@ internal sealed class StandInGuard(IServiceProvider services, IHostEnvironment e
 {
     public ValidateOptionsResult Validate(string? name, StandInStartupCheck check)
     {
-        if (!options.Value.IsStrict(environment))
+        var strict = options.Value.IsStrict(environment);
+        var blocking = StandInRegistry.Block(StandInRegistry.Resolve(services), strict);
+        if (blocking.Count == 0)
         {
-            return ValidateOptionsResult.Skip;
+            return ValidateOptionsResult.Success;
         }
 
-        var blocking = StandInRegistry.Resolve(services).Where(standIn => !standIn.Allowed).Select(standIn => standIn.Describe()).ToList();
-        return blocking.Count == 0
-            ? ValidateOptionsResult.Success
-            : ValidateOptionsResult.Fail(
-            [
-                .. blocking,
-                $"Real providers are required in the '{environment.EnvironmentName}' environment (see the {StandInOptions.SectionName} section).",
-            ]);
+        var summary = blocking.All(standIn => standIn.Forbidden)
+            ? $"These stand-ins are forbidden in the '{environment.EnvironmentName}' environment; no {StandInOptions.SectionName} setting can allow them."
+            : $"Real providers are required in the '{environment.EnvironmentName}' environment (see the {StandInOptions.SectionName} section).";
+        return ValidateOptionsResult.Fail([.. blocking.Select(standIn => standIn.Describe()), summary]);
     }
 }

@@ -7,6 +7,21 @@ in `PublicAPI.*.txt`) needs a new major version.
 
 ## [Unreleased]
 
+### Added
+- `ForbidStandIn(key, description)`: a stand-in that fails start-up in every environment. `StandIns:Required=false`,
+  `PermissiveEnvironments` and opt-outs cannot lift it. `StandIn.Forbidden` marks it.
+- `AddStandIn(key, description, allowed, optOutKey)`: decide in code and still name the setting in the failure and in
+  `IStandIns`.
+- `IStandIns.IsLifted` and `StandInOptions.IsLifted`: strict mode is off where it would apply (`Required=false`, or a
+  permissive `Production`).
+
+### Changed
+- Where the check is lifted, stand-ins in effect are logged as warnings (was information) and the health check reports
+  `Degraded` (was `Healthy`).
+- A key registered more than once keeps every distinct description, not only the first.
+- `IStandIns.Blocking` includes forbidden stand-ins in every environment.
+- Documented loudly that `PermissiveEnvironments` replaces the default `Development` rather than adding to it.
+
 ## [0.1.0] - 2026-12-14
 
 ### Added

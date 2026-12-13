@@ -66,9 +66,27 @@ Sometimes running without a provider is intended, such as a staging server with 
 
 - `optOutKey: "Email:AllowStandIn"` reads that boolean setting at start, from any configuration source
   (`Email__AllowStandIn=true` as an environment variable, for example).
-- `allowed: true` decides it in code.
+- `allowed: true` decides it in code. Pass `optOutKey` as well (`AddStandIn(key, description, allowed, optOutKey)`)
+  when your app reads its own opt-out but the failure and `IStandIns` should still name the setting.
 
-Leave out both when running with the stand-in is never acceptable, such as a payment sandbox in production.
+Leave out both when the stand-in must not run in strict environments but is fine in permissive ones.
+
+### Forbidding a stand-in
+
+Some stand-ins must never run, whatever anyone configures: a payment sandbox in production, a store that accepts test
+purchases. Register those with `ForbidStandIn`, on the branch where they are forbidden:
+
+```csharp
+if (polar.Sandbox && builder.Environment.IsProduction())
+{
+    builder.ForbidStandIn(
+        "payments.sandbox",
+        "Checkouts go to the payment sandbox and take no real payment. Turn the sandbox off.");
+}
+```
+
+A forbidden stand-in fails start-up in every environment. `StandIns:Required=false`, `PermissiveEnvironments` and
+opt-outs cannot lift it, so only removing the condition in code (or the configuration that triggers it) does.
 
 ### Where it is strict
 
@@ -86,6 +104,10 @@ Strict in every environment except the ones you mark as permissive. Name them fo
 Names ignore case, and a trailing `*` matches a prefix. With no list, the default is .NET's own `Development`, the name
 `dotnet run` and the ASP.NET Core templates use.
 
+> [!IMPORTANT]
+> A list **replaces** that default; it does not add to it. `[ "Local" ]` makes `Development` strict. Add
+> `"Development"` to the list to keep it permissive.
+
 For a rule a list cannot express, decide it in code; this replaces the list:
 
 ```csharp
@@ -96,13 +118,18 @@ builder.Services.AddStandInStrictMode(options =>
 `StandIns:Required` (or `options.Required`) forces strict mode on (`true`) or off (`false`) everywhere and wins over
 both. Code configuration wins over the `StandIns` section.
 
+Turning strict mode off where it would apply, with `Required=false` or by listing `Production` as permissive, is
+treated as **lifting** the check: the app starts, but each stand-in is still logged as a warning and the health check
+still reports `Degraded`. Forbidden stand-ins stay blocked.
+
 ### Seeing what is in effect
 
-- **Log:** one line per stand-in at start: a warning in strict environments, information in permissive ones.
+- **Log:** one line per stand-in at start: a warning in strict environments and where the check was lifted,
+  information in permissive ones.
 - **Health check:** `AddHealthChecks().AddStandIns()` reports `Degraded` (or the `failureStatus` you pass) while any
-  stand-in serves a strict environment, with each one in the check's data.
-- **`IStandIns`:** inject it for an admin banner or a status page. It lists every stand-in, whether strict mode is on, and
-  which ones block start-up.
+  stand-in serves a strict environment or one where the check was lifted, with each one in the check's data.
+- **`IStandIns`:** inject it for an admin banner or a status page. It lists every stand-in, whether strict mode is on or
+  lifted, and which ones block start-up.
 
 ## Why not just validate options?
 

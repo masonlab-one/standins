@@ -9,6 +9,14 @@ public interface IStandIns
     /// <summary>True when stand-ins that are not allowed fail start-up in this environment.</summary>
     bool IsStrict { get; }
 
-    /// <summary>The stand-ins that fail start-up: none outside strict mode, else those not allowed.</summary>
+    /// <summary>
+    /// True when strict mode is off where it would normally apply (<c>StandIns:Required=false</c>, or a permissive
+    /// <c>Production</c>). Stand-ins in effect are then logged as warnings and reported as degraded.
+    /// </summary>
+    bool IsLifted { get; }
+
+    /// <summary>
+    /// The stand-ins that fail start-up: every forbidden one, plus, in strict mode, those not allowed.
+    /// </summary>
     IReadOnlyList<StandIn> Blocking { get; }
 }
