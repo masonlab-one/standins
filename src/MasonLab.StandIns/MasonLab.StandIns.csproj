@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>net8.0;net10.0;net11.0</TargetFrameworks>
+    <PackageId>MasonLab.StandIns</PackageId>
+    <Description>Fail fast when a .NET app starts in a strict environment (anything but the development environments you name) with a stand-in in place of a real provider: log-only email, a no-op captcha, a payment sandbox. Lists every one at once, logs the allowed ones, and reports them as a health check.</Description>
+    <PackageTags>aspnetcore;hosting;configuration;production-readiness;startup-validation;health-checks</PackageTags>
+    <IsAotCompatible>true</IsAotCompatible>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Configuration.Abstractions" />
+    <PackageReference Include="Microsoft.Extensions.Diagnostics.HealthChecks" />
+    <PackageReference Include="Microsoft.Extensions.Hosting.Abstractions" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
+    <PackageReference Include="Microsoft.Extensions.Options" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="MasonLab.StandIns.Tests" />
+  </ItemGroup>
+</Project>
