@@ -7,6 +7,10 @@ in `PublicAPI.*.txt`) needs a new major version.
 
 ## [Unreleased]
 
+### Changed
+- Minimum dependency versions raised to the latest 8.0 patches: `Microsoft.Extensions.Diagnostics.HealthChecks`
+  8.0.34 and `Microsoft.Extensions.Logging.Abstractions` 8.0.3.
+
 ## [0.2.0] - 2026-12-14
 
 ### Added
