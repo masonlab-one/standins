@@ -19,7 +19,7 @@ See [SECURITY.md](SECURITY.md). Please don't open a public issue.
 
 ## Build and test
 
-You need the .NET 11 SDK (it builds the .NET 8 and 10 targets too).
+You need the .NET 11 SDK (it builds the .NET 10 target too).
 
 ```sh
 dotnet test
