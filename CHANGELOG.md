@@ -7,6 +7,9 @@ in `PublicAPI.*.txt`) needs a new major version.
 
 ## [Unreleased]
 
+### Changed
+- Every source file holds one type, checked by a new test. No change to the public API.
+
 ### Removed
 - **Breaking:** .NET 8 is no longer a target, since its support ended on 10 November 2026. The package now targets .NET 10 and 11. The `Microsoft.Extensions.*` floors move from 8.0 to 10.0.16.
 
