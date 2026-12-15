@@ -16,8 +16,8 @@ step to its flow page; every page ends with links to the previous and next page 
 | 3 | [Decide strict mode](flows/decide-strict-mode.md) | How the environment, settings and code decide whether stand-ins are allowed. |
 | 4 | [Start-up check](flows/startup-check.md) | The check that refuses to start the host and names every stand-in to fix. |
 | 5 | [Report stand-ins](flows/report-stand-ins.md) | The start-up log lines, the health check and `IStandIns`. |
-| 6 | [Architecture](architecture.md) | The types, who registers them and how they depend on each other. |
-| 7 | [Release a version](flows/release.md) | How a tag on `main` becomes a package on nuget.org. |
+| 6 | [API reference](reference.md) | Every public type, setting and option in one place, and the behaviour you can rely on. |
+| 7 | [Troubleshooting and FAQ](troubleshooting.md) | Fixes for the errors people hit first, and answers to common questions. |
 
 ## Terms
 

@@ -7,6 +7,7 @@
 [![NuGet downloads](https://img.shields.io/nuget/dt/MasonLab.StandIns?label=downloads)](https://www.nuget.org/packages/MasonLab.StandIns)
 [![.NET](https://img.shields.io/badge/.NET-10.0%20%7C%2011.0-512BD4)](https://dotnet.microsoft.com/)
 [![License: MIT OR Apache-2.0](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue)](https://github.com/masonlab-one/standins#licence)
+[![Docs](https://img.shields.io/badge/docs-docs.masonlab.one-2563EB)](https://docs.masonlab.one/packages/standins/)
 
 Stop a .NET app from going to production with its development fallbacks still in place.
 
@@ -30,7 +31,7 @@ fail: Microsoft.Extensions.Hosting.Internal.Host[11]
 ## Install
 
 ```bash
-dotnet add package MasonLab.StandIns --prerelease
+dotnet add package MasonLab.StandIns
 ```
 
 Targets .NET 10 and 11 (works on any later version). Trim- and AOT-safe. Depends only on the `Microsoft.Extensions.*` abstractions.

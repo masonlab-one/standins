@@ -11,7 +11,7 @@ _Step 3 of 7 in the [reading order](../README.md#reading-order)._
 sequenceDiagram
     autonumber
     participant Host as Options system
-    participant Setup as StandInOptionsSetup
+    participant Setup as Package setup
     participant Cfg as IConfiguration
     participant Code as configure delegates
 

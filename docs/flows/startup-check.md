@@ -6,8 +6,8 @@ The check that stops a host from starting while stand-ins it must not run are in
 
 ## When it runs
 
-`AddStandInStrictMode` registers an empty options type, `StandInStartupCheck`, with `ValidateOnStart()`, and
-`StandInGuard` as its validator. The host validates it during `StartAsync`, after the service provider is built. That
+`AddStandInStrictMode` adds an options check with `ValidateOnStart()`. The host runs it during `StartAsync`, after the
+service provider is built. That
 is after every registration, so one failure lists every stand-in.
 
 ## Flow
@@ -17,14 +17,14 @@ sequenceDiagram
     autonumber
     participant Host as Generic host
     participant Val as Options validation
-    participant Guard as StandInGuard
-    participant Reg as StandInRegistry.Resolve
+    participant Guard as Start-up check
+    participant Reg as Registrations
     participant O as StandInOptions
 
     Host->>Val: StartAsync: validate ValidateOnStart options
-    Val->>Guard: Validate(StandInStartupCheck)
+    Val->>Guard: validate
     Guard->>O: IsStrict(environment)
-    Guard->>Reg: Resolve(services)
+    Guard->>Reg: resolve
     Reg-->>Guard: merged stand-ins
     Guard->>Guard: Blocking = Forbidden, or (strict and not Allowed)
     alt nothing blocking

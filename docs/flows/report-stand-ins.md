@@ -7,14 +7,14 @@ optional health check, and the `IStandIns` service for your own UI.
 
 ## Start-up log
 
-`StandInReporter` is a hosted service. Hosted services start after options validation, so it only runs once the
+The package logs through a hosted service. Hosted services start after options validation, so it only runs once the
 [start-up check](startup-check.md) has passed.
 
 ```mermaid
 sequenceDiagram
     autonumber
     participant Host as Generic host
-    participant Rep as StandInReporter
+    participant Rep as Start-up log
     participant SI as IStandIns
     participant Log as ILogger
 
@@ -32,7 +32,7 @@ sequenceDiagram
 
 ## Health check
 
-`AddHealthChecks().AddStandIns(name = "stand-ins", failureStatus = Degraded, tags)` adds `StandInHealthCheck`.
+`AddHealthChecks().AddStandIns(name = "stand-ins", failureStatus = Degraded, tags)` adds the stand-ins health check.
 
 ```mermaid
 flowchart TD
@@ -47,7 +47,7 @@ In every case the result's data maps each key to its description, so a health UI
 
 ## IStandIns
 
-`IStandIns` is a singleton backed by `StandInRegistry`. The stand-in list is resolved once, on first use, and cached.
+`IStandIns` is a singleton. The stand-in list is resolved once, on first use, and cached.
 
 | Member | Meaning |
 | --- | --- |
@@ -64,4 +64,4 @@ stand-ins.
 <!-- nav -->
 - Previous: [Start-up check](startup-check.md)
 - [Documentation home](../README.md)
-- Next: [Architecture](../architecture.md)
+- Next: [API reference](../reference.md)
