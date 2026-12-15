@@ -5,6 +5,68 @@ _Step 5 of 7 in the [reading order](../README.md#reading-order)._
 Stand-ins that are allowed to run should stay visible. Three outputs show them: a log line per stand-in at start, an
 optional health check, and the `IStandIns` service for your own UI.
 
+## Example
+
+A health check plus an admin endpoint that lists what is in effect, using `IStandIns`.
+
+```csharp
+using MasonLab.StandIns;
+
+var builder = WebApplication.CreateBuilder(args);
+
+if (string.IsNullOrEmpty(builder.Configuration["Smtp:Host"]))
+{
+    builder.AddStandIn(
+        "email.log-only",
+        "No SMTP host is configured, so email is only logged. Set Smtp:Host.",
+        optOutKey: "Email:AllowStandIn");
+}
+
+// Degraded (the default failure status) while a stand-in serves a strict environment.
+builder.Services.AddHealthChecks().AddStandIns(tags: ["ready"]);
+
+var app = builder.Build();
+
+app.MapHealthChecks("/health");
+
+// Feed an admin banner or status page.
+app.MapGet("/admin/stand-ins", (IStandIns standIns) => new
+{
+    standIns.IsStrict,
+    standIns.IsLifted,
+    InEffect = standIns.All.Select(s => new { s.Key, s.Description, s.Allowed, s.Forbidden }),
+    WouldBlockStart = standIns.Blocking.Select(s => s.Key),
+});
+
+app.Run();
+```
+
+In a test, assert that a production-like configuration has no stand-ins:
+
+```csharp
+using MasonLab.StandIns;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+
+var builder = Host.CreateApplicationBuilder(new HostApplicationBuilderSettings { EnvironmentName = "Production" });
+builder.Configuration.AddInMemoryCollection(new Dictionary<string, string?> { ["Smtp:Host"] = "smtp.example.com" });
+builder.Services.AddStandInStrictMode(); // registers IStandIns even when no stand-in is added
+
+if (string.IsNullOrEmpty(builder.Configuration["Smtp:Host"]))
+{
+    builder.AddStandIn("email.log-only", "No SMTP host is configured.");
+}
+
+using var host = builder.Build();
+var standIns = host.Services.GetRequiredService<IStandIns>();
+
+if (standIns.All.Count != 0)
+{
+    throw new InvalidOperationException("Expected no stand-ins: " + string.Join(", ", standIns.All.Select(s => s.Key)));
+}
+```
+
 ## Start-up log
 
 The package logs through a hosted service. Hosted services start after options validation, so it only runs once the
