@@ -8,6 +8,7 @@ in `PublicAPI.*.txt`) needs a new major version.
 ## [Unreleased]
 
 ### Changed
+- Every source file holds one type, checked by a new test. No change to the public API.
 - Minimum dependency versions raised to the latest 8.0 patches: `Microsoft.Extensions.Diagnostics.HealthChecks`
   8.0.34 and `Microsoft.Extensions.Logging.Abstractions` 8.0.3.
 
