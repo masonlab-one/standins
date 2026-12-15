@@ -9,8 +9,8 @@ updates:
       nuget:
         patterns: ["*"]
     ignore:
-      # The library deliberately builds on the oldest supported Microsoft.Extensions.* line (8.0) so apps on
-      # .NET 8, 10 and 11 can all use it. A major bump would force newer packages on every consumer: raise the
+      # The library deliberately builds on the oldest supported Microsoft.Extensions.* line (10.0) so apps on
+      # .NET 10 and 11 can both use it. A major bump would force newer packages on every consumer: raise the
       # floor by hand, only when an old .NET goes out of support. Patch and minor updates still come through.
       - dependency-name: "Microsoft.Extensions.*"
         update-types: ["version-update:semver-major"]

@@ -9,8 +9,9 @@ in `PublicAPI.*.txt`) needs a new major version.
 
 ### Changed
 - Every source file holds one type, checked by a new test. No change to the public API.
-- Minimum dependency versions raised to the latest 8.0 patches: `Microsoft.Extensions.Diagnostics.HealthChecks`
-  8.0.34 and `Microsoft.Extensions.Logging.Abstractions` 8.0.3.
+
+### Removed
+- **Breaking:** .NET 8 is no longer a target, since its support ended on 10 November 2026. The package now targets .NET 10 and 11. The `Microsoft.Extensions.*` floors move from 8.0 to 10.0.16.
 
 ## [0.2.0] - 2026-12-14
 
