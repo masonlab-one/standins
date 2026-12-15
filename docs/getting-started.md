@@ -6,6 +6,12 @@ Start here. This page walks through one app from install to a production start-u
 and links each step to the page that explains it in depth. Read it top to bottom once; then use the flow pages as
 reference.
 
+## Requirements
+
+- .NET 10 or .NET 11.
+- An app on the generic host: ASP.NET Core, a worker service, or a console app using
+  `Host.CreateApplicationBuilder`.
+
 ## The journey
 
 ```mermaid
@@ -80,8 +86,7 @@ admin banner. Details: [Report stand-ins](flows/report-stand-ins.md).
 
 ## Where to go next
 
-- How the pieces fit: [Architecture](architecture.md).
-- Shipping a change to the package itself: [Release a version](flows/release.md).
+- Every public type in one place: [API reference](reference.md).
 
 ---
 

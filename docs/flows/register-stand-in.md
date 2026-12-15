@@ -23,7 +23,7 @@ sequenceDiagram
     Ext->>Ext: Validate arguments (not null or blank)
     Ext->>Ext: AddStandInStrictMode()
     Note right of Ext: First call only: options setup, guard,<br/>registry and reporter are added
-    Ext->>SC: AddSingleton(StandInRegistration)
+    Ext->>SC: record the registration
     Ext-->>App: same builder (chainable)
 ```
 
@@ -37,18 +37,18 @@ sequenceDiagram
    | `AddStandIn(key, description, allowed, optOutKey)` | as passed | as passed | no |
    | `ForbidStandIn(key, description)` | never | none | yes |
 
-2. Each call adds an immutable `StandInRegistration` singleton. Registrations are only read once the host has a
+2. Each call records one registration in the service collection. Registrations are only read once the host has a
    service provider.
 3. The `IHostApplicationBuilder` overloads forward to the `IServiceCollection` ones and return the builder.
 
 ## Resolving registrations into stand-ins
 
-When the guard, the registry or the health check needs the list, `StandInRegistry.Resolve` turns registrations into
+When the start-up check, `IStandIns` or the health check needs the list, the registrations are turned into
 `StandIn` values:
 
 ```mermaid
 flowchart TD
-    R["All StandInRegistration singletons"] --> E{"For each registration"}
+    R["All registrations"] --> E{"For each registration"}
     E --> F{"Forbidden?"}
     F -->|yes| NA["Allowed = false"]
     F -->|no| AL{"allowed: true, or optOutKey<br/>reads 'true' from configuration?"}
