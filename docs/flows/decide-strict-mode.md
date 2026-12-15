@@ -5,6 +5,52 @@ _Step 3 of 7 in the [reading order](../README.md#reading-order)._
 `StandInOptions.IsStrict(environment)` answers one question: may stand-ins that are not allowed run here? The
 [start-up check](startup-check.md), the [reporter and health check](report-stand-ins.md) all use this answer.
 
+## Example
+
+Strict mode is set from configuration, from code, or both; code runs after configuration, so it wins.
+
+`appsettings.json`:
+
+```json
+{
+  "StandIns": {
+    "Required": null,
+    "PermissiveEnvironments": [ "Development", "Local", "Dev-*" ]
+  }
+}
+```
+
+`Program.cs`, choosing the rule in code instead (for example, every environment whose name starts with `Preview`):
+
+```csharp
+using MasonLab.StandIns;
+
+var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddStandInStrictMode(options =>
+{
+    // A delegate wins over PermissiveEnvironments. Return true where stand-ins may run.
+    options.IsPermissive = environment =>
+        environment.IsDevelopment() || environment.EnvironmentName.StartsWith("Preview", StringComparison.OrdinalIgnoreCase);
+});
+
+builder.AddStandIn("email.log-only", "No SMTP host is configured, so email is only logged. Set Smtp:Host.");
+
+var app = builder.Build();
+
+// The same answer the start-up check uses, for your own logic.
+var options = app.Services.GetRequiredService<Microsoft.Extensions.Options.IOptions<StandInOptions>>().Value;
+app.Logger.LogInformation(
+    "Strict: {Strict}, lifted: {Lifted}",
+    options.IsStrict(app.Environment),
+    options.IsLifted(app.Environment));
+
+app.Run();
+```
+
+To switch the check off everywhere (it is then "lifted" and still reported), set `StandIns__Required=false` in the
+environment.
+
 ## Where the options come from
 
 ```mermaid

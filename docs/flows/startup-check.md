@@ -4,6 +4,55 @@ _Step 4 of 7 in the [reading order](../README.md#reading-order)._
 
 The check that stops a host from starting while stand-ins it must not run are in place.
 
+## Example
+
+Nothing extra is needed: the first `AddStandIn` or `ForbidStandIn` call adds the check. This program fails to start in
+`Production` when `Smtp:Host` is empty, and shows how to catch the failure in a test or a custom host.
+
+```csharp
+using MasonLab.StandIns;
+using Microsoft.Extensions.Options;
+
+var builder = WebApplication.CreateBuilder(args);
+
+if (string.IsNullOrEmpty(builder.Configuration["Smtp:Host"]))
+{
+    builder.AddStandIn(
+        "email.log-only",
+        "No SMTP host is configured, so email is only logged. Set Smtp:Host.",
+        optOutKey: "Email:AllowStandIn");
+}
+
+var app = builder.Build();
+
+try
+{
+    await app.StartAsync(); // the check runs here, before the app takes traffic
+}
+catch (OptionsValidationException ex)
+{
+    // One message per blocking stand-in, all at once.
+    foreach (var failure in ex.Failures)
+    {
+        Console.Error.WriteLine(failure);
+    }
+
+    return 1;
+}
+
+await app.WaitForShutdownAsync();
+return 0;
+```
+
+Run it with `ASPNETCORE_ENVIRONMENT=Production dotnet run` and it prints:
+
+```text
+email.log-only: No SMTP host is configured, so email is only logged. Set Smtp:Host. To run with it anyway, set Email:AllowStandIn=true.
+Real providers are required in the 'Production' environment (see the StandIns section).
+```
+
+Add `Email__AllowStandIn=true` and it starts, logging the stand-in as a warning.
+
 ## When it runs
 
 `AddStandInStrictMode` adds an options check with `ValidateOnStart()`. The host runs it during `StartAsync`, after the

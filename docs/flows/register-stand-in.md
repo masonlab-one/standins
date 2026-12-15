@@ -5,6 +5,69 @@ _Step 2 of 7 in the [reading order](../README.md#reading-order)._
 What happens when composition code calls `AddStandIn` or `ForbidStandIn`, and how several registrations with the same
 key become one stand-in.
 
+## Example
+
+A complete `Program.cs` that registers every kind of stand-in. Each call sits in the branch that picks the fallback,
+so the record only exists when the fallback is really in use.
+
+```csharp
+using MasonLab.StandIns;
+
+var builder = WebApplication.CreateBuilder(args);
+
+// 1. Not allowed: refused in every strict environment (Staging, Production, ...).
+if (string.IsNullOrEmpty(builder.Configuration["Smtp:Host"]))
+{
+    builder.Services.AddSingleton<IEmailSender, LogOnlyEmailSender>();
+    builder.AddStandIn(
+        "email.log-only",
+        "No SMTP host is configured, so email is only logged. Set Smtp:Host.",
+        optOutKey: "Email:AllowStandIn"); // 2. Allowed where Email:AllowStandIn=true
+}
+else
+{
+    builder.Services.AddSingleton<IEmailSender, SmtpEmailSender>();
+}
+
+// 3. Allowed in code: a known, accepted gap. Still logged and shown by the health check.
+if (string.IsNullOrEmpty(builder.Configuration["Sms:ApiKey"]))
+{
+    builder.AddStandIn("sms.disabled", "SMS reminders are off until a provider is chosen.", allowed: true);
+}
+
+// 4. Forbidden: no setting can allow it; any strict environment refuses to start.
+if (builder.Configuration["Payments:Mode"] == "Sandbox")
+{
+    builder.ForbidStandIn("payments.sandbox", "Payments go to the provider's sandbox. Set Payments:Mode=Live.");
+}
+
+var app = builder.Build();
+app.MapGet("/", () => "Hello");
+app.Run();
+
+public interface IEmailSender
+{
+    Task SendAsync(string to, string subject, string body);
+}
+
+public sealed class LogOnlyEmailSender(ILogger<LogOnlyEmailSender> logger) : IEmailSender
+{
+    public Task SendAsync(string to, string subject, string body)
+    {
+        logger.LogInformation("Email to {To} not sent: {Subject}", to, subject);
+        return Task.CompletedTask;
+    }
+}
+
+public sealed class SmtpEmailSender : IEmailSender
+{
+    public Task SendAsync(string to, string subject, string body) => Task.CompletedTask; // your SMTP client here
+}
+```
+
+Outside ASP.NET Core the same calls exist on `IServiceCollection`, for example
+`services.AddStandIn("cache.memory", "No Redis connection string; using in-memory cache.")`.
+
 ## When it runs
 
 During composition, before `Build()`. Nothing is checked here; the decision happens later, in the
